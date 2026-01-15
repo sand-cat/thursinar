@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thursinar Energy | Enterprise Portal</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b1120;
+            --panel: #0f172a;
+            --accent: #38bdf8;
+            --success: #10b981;
+            --danger: #f43f5e;
+            --warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        nav {
+            width: 300px;
+            background: var(--panel);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo-container {
+            background: #fff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .logo-container img { max-width: 100%; height: auto; border-radius: 4px; }
+
+        .nav-item {
+            padding: 16px 20px;
+            color: var(--text-dim);
+            cursor: pointer;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover { color: var(--text-main); background: rgba(255,255,255,0.03); }
+        .nav-item.active { background: var(--accent); color: #000; font-weight: 700; }
+
+        /* HEADER NOTIFICATION */
+        .header-bar {
+            background: #0b1120;
+            padding: 12px 40px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        /* MAIN CONTENT */
+        main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        .content-area { padding: 40px; }
+        
+        .page-section { display: none; animation: fadeIn 0.3s ease; }
+        .page-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CARDS & GRID */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .kpi-card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; padding: 25px; }
+        .kpi-label { font-size: 11px; color: var(--text-dim); letter-spacing: 0.05em; margin-bottom: 10px; }
+        .kpi-value { font-size: 32px; font-weight: 800; }
+
+        .chart-container { background: #111827; border: 1px solid #1f2937; border-radius: 20px; padding: 30px; margin-bottom: 20px; }
+        
+        /* FORM ELEMENTS */
+        select, input {
+            background: #1f2937; color: white; border: 1px solid #374151; padding: 12px; border-radius: 8px; width: 100%; box-sizing: border-box;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { text-align: left; color: var(--text-dim); font-size: 11px; padding: 15px; border-bottom: 1px solid #1f2937; }
+        td { padding: 18px 15px; border-bottom: 1px solid #111827; font-size: 14px; }
+
+        .btn { background: var(--accent); color: #000; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn:hover { transform: scale(0.98); opacity: 0.9; }
+
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .bg-success { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-container">
+            <img src="https://media.licdn.com/dms/image/v2/D560BAQGy8oaJQ1KfIA/company-logo_200_200/company-logo_200_200/0/1719257428999/thursinar_energy_sdn_bhd_logo?e=2147483647&v=beta&t=Q-ZmO7l5F0KNqYpQZzLoCyGCFCcg01QiCtT0n6HeB04" alt="Thursinar Logo">
+        </div>
+        
+        <div class="nav-item active" onclick="showPage('dash', this)">📊 Dashboard Overview</div>
+        <div class="nav-item" onclick="showPage('fleet', this)">👥 Customer Fleet</div>
+        <div class="nav-item" onclick="showPage('yield', this)">📑 Yield Reporting</div>
+        <div class="nav-item" onclick="showPage('api', this)">⚙️ API Management</div>
+        <div class="nav-item" onclick="showPage('tickets', this)">🛠️ Support Tickets</div>
+    </nav>
+
+    <main>
+        <div class="header-bar">
+            <div><span style="color: var(--accent); font-weight: 700;">FLEET STATUS:</span> 42 Online <span style="color: var(--danger); margin-left: 15px;">● 2 Faults Detected</span></div>
+            <div>Thursday, 15 Jan 2026 | <b>Weather: Sunny 32°C</b></div>
+        </div>
+
+        <div class="content-area">
+            
+            <div id="dash" class="page-section active">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px;">
+                    <h1 style="margin:0;">Dashboard Overview</h1>
+                    <div style="width: 250px;">
+                        <select id="siteFilter" onchange="updateData()">
+                            <option value="all">Total Aggregate Fleet</option>
+                            <option value="site1">Industrial Site A (Huawei)</option>
+                            <option value="site2">Cyberjaya Data Center (Jinko)</option>
+                            <option value="site3">Bangi Residential (Growatt)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="kpi-grid">
+                    <div class="kpi-card"><div class="kpi-label">HEALTH RATIO</div><div class="kpi-value" id="val-health" style="color: var(--success);">98.4%</div></div>
+                    <div class="kpi-card"><div class="kpi-label">ACTIVE GENERATION</div><div class="kpi-value" id="val-power">142.6 kW</div></div>
+                    <div class="kpi-card"><div class="kpi-label">SAVINGS (RM)</div><div class="kpi-value" id="val-savings" style="color: var(--accent);">RM 4.2k</div></div>
+                    <div class="kpi-card"><div class="kpi-label">FAULTS</div><div class="kpi-value" id="val-faults" style="color: var(--danger);">02</div></div>
+                </div>
+                <div class="chart-container"><div style="height: 300px;"><canvas id="mainChart"></canvas></div></div>
+            </div>
+
+            <div id="yield" class="page-section">
+                <h1>Yield & Revenue Reporting</h1>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="chart-container">
+                        <h3>Monthly Generation (MWh)</h3>
+                        <div style="height: 250px;"><canvas id="yieldBarChart"></canvas></div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Generate Client PDF</h3>
+                        <div style="margin-top: 20px;">
+                            <label class="kpi-label">Customer</label>
+                            <select style="margin-bottom: 15px;"><option>Industrial Site A</option><option>Cyberjaya Office</option></select>
+                            <label class="kpi-label">Month</label>
+                            <input type="month" value="2026-01" style="margin-bottom: 20px;">
+                            <button class="btn" style="width: 100%;">Generate Official Report</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>Billing & Savings Status</h3>
+                    <table>
+                        <thead><tr><th>CUSTOMER</th><th>TOTAL YIELD</th><th>EST. SAVINGS</th><th>BILLING STATUS</th></tr></thead>
+                        <tbody>
+                            <tr><td>Industrial Site A</td><td>4.2 MWh</td><td>RM 2,142.00</td><td><span class="status-badge bg-success">Paid</span></td></tr>
+                            <tr><td>Cyberjaya Office</td><td>8.1 MWh</td><td>RM 4,131.00</td><td><span class="status-badge" style="background:rgba(245,158,11,0.1); color:var(--warning)">Processing</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="api" class="page-section">
+                <h1>API Cloud Management</h1>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+                    <div class="kpi-card" style="border-top: 4px solid #f00000;">
+                        <div class="kpi-label">HUAWEI FUSIONSOLAR</div>
+                        <div style="font-weight: 800; color: var(--success);">● Active</div>
+                        <div style="font-size: 12px; color: var(--text-dim); margin-top: 5px;">Last Sync: 2 mins ago</div>
+                    </div>
+                    <div class="kpi-card" style="border-top: 4px solid #38bdf8;">
+                        <div class="kpi-label">SOLARMAN (JINKO)</div>
+                        <div style="font-weight: 800; color: var(--success);">● Active</div>
+                        <div style="font-size: 12px; color: var(--text-dim); margin-top: 5px;">Last Sync: 5 mins ago</div>
+                    </div>
+                    <div class="kpi-card" style="border-top: 4px solid #f59e0b;">
+                        <div class="kpi-label">GROWATT SHINE</div>
+                        <div style="font-weight: 800; color: var(--danger);">○ Timeout</div>
+                        <div style="font-size: 12px; color: var(--text-dim); margin-top: 5px;">Retrying connection...</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>Integrate New Station</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                        <div><label class="kpi-label">API KEY / Northbound ID</label><input type="text" placeholder="e.g. 8292-XXXX-9281"></div>
+                        <div><label class="kpi-label">STATION CODE</label><input type="text" placeholder="e.g. MY_SHA_001"></div>
+                        <div><label class="kpi-label">HARDWARE BRAND</label><select><option>Huawei</option><option>Jinko</option><option>Growatt</option></select></div>
+                        <div style="display: flex; align-items: flex-end;"><button class="btn" style="width: 100%;">Verify & Authorize</button></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fleet" class="page-section">
+                <h1>Customer Fleet</h1>
+                <div class="chart-container">
+                    <table>
+                        <thead><tr><th>SITE ID</th><th>CUSTOMER</th><th>BRAND</th><th>CAPACITY</th><th>STATUS</th></tr></thead>
+                        <tbody>
+                            <tr><td>#TS-101</td><td>Industrial Site A</td><td>Huawei</td><td>100 kWp</td><td><span class="status-badge bg-success">Online</span></td></tr>
+                            <tr><td>#TS-102</td><td>Cyberjaya Office</td><td>Jinko</td><td>250 kWp</td><td><span class="status-badge bg-success">Online</span></td></tr>
+                            <tr><td>#TS-103</td><td>Bangi Res</td><td>Growatt</td><td>12 kWp</td><td><span class="status-badge" style="background:rgba(244,63,94,0.1); color:var(--danger)">Fault</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tickets" class="page-section">
+                <h1>Support Tickets</h1>
+                <div class="chart-container">
+                    <table>
+                        <thead><tr><th>TICKET ID</th><th>ISSUE</th><th>SITE</th><th>PRIORITY</th><th>STATUS</th></tr></thead>
+                        <tbody>
+                            <tr><td>#TK-902</td><td>Inverter Offline (E01)</td><td>Bangi Res</td><td><span style="color:var(--danger)">High</span></td><td>Pending Dispatch</td></tr>
+                            <tr><td>#TK-899</td><td>Annual Panel Cleaning</td><td>Industrial Site A</td><td>Normal</td><td>Scheduled</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        function showPage(id, el) {
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+            window.dispatchEvent(new Event('resize')); 
+        }
+
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        let chart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'], datasets: [{ data: [20, 85, 142, 130, 75, 15], borderColor: '#38bdf8', tension: 0.4, fill: true, backgroundColor: 'rgba(56, 189, 248, 0.1)' }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        new Chart(document.getElementById('yieldBarChart'), {
+            type: 'bar',
+            data: { labels: ['Oct', 'Nov', 'Dec', 'Jan'], datasets: [{ label: 'MWh', data: [12.5, 14.2, 11.8, 15.4], backgroundColor: '#38bdf8', borderRadius: 6 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        const mock = {
+            all: { h: "98.4%", p: "142.6 kW", s: "RM 4.2k", f: "02", d: [20, 85, 142, 130, 75, 15] },
+            site1: { h: "100%", p: "45.2 kW", s: "RM 1.2k", f: "00", d: [5, 20, 45, 42, 20, 2] },
+            site2: { h: "100%", p: "97.4 kW", s: "RM 3.0k", f: "00", d: [15, 65, 97, 88, 55, 13] },
+            site3: { h: "0.0%", p: "0.0 kW", s: "RM 0.0", f: "01", d: [0, 0, 0, 0, 0, 0] }
+        };
+
+        function updateData() {
+            const key = document.getElementById('siteFilter').value;
+            const res = mock[key];
+            document.getElementById('val-health').innerText = res.h;
+            document.getElementById('val-power').innerText = res.p;
+            document.getElementById('val-savings').innerText = res.s;
+            document.getElementById('val-faults').innerText = res.f;
+            chart.data.datasets[0].data = res.d;
+            chart.update();
+        }
+    </script>
+</body>
+</html>
